@@ -1,0 +1,18 @@
+# Ignoruj pliki z sekretami i konfiguracją
+.env
+*.env
+
+# Ignoruj foldery instalacyjne Pythona (wirtualne środowiska)
+__pycache__/
+*.pyc
+
+# Ignoruj lokalną bazę danych ChromaDB (nie chcemy wysyłać gigabajtów wektorów na GitHuba)
+backend/chroma_data/
+backend/.env
+
+.pytest_cache/
+.coverage
+
+# Ignoruj foldery instalacyjne frontendu (Reacta)
+node_modules/
+dist/

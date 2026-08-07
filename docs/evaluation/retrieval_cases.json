@@ -1,0 +1,27 @@
+[
+  {
+    "id": "db-pool-503",
+    "log": "ERROR service=orders HTTP 503: database connection pool exhausted",
+    "expected_runbook_id": "err_503_db"
+  },
+  {
+    "id": "invalid-json-400",
+    "log": "WARN POST /api/orders returned 400: JSON parse error, field question missing",
+    "expected_runbook_id": "err_400_json"
+  },
+  {
+    "id": "expired-token-401",
+    "log": "ERROR HTTP 401 Unauthorized: JWT token has expired",
+    "expected_runbook_id": "err_401_unauthorized"
+  },
+  {
+    "id": "rate-limit-429",
+    "log": "HTTP 429 Too Many Requests from external API; retry-after=30",
+    "expected_runbook_id": "err_429_rate_limit"
+  },
+  {
+    "id": "redis-timeout",
+    "log": "ERROR Redis connection timeout after 500 milliseconds",
+    "expected_runbook_id": "err_redis_timeout"
+  }
+]

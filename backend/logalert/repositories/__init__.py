@@ -1,0 +1,1 @@
+"""Dostęp do źródeł danych."""
