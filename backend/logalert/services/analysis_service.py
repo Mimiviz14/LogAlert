@@ -16,10 +16,16 @@ class ServiceConfigurationError(RuntimeError):
     pass
 
 
+HTTP_CODE_PATTERN = re.compile(
+    r"\b[45]\d{2}\b(?!\s*(?:ms|s|sec|secs|second|seconds|millisecond|milliseconds|min|minutes)\b)",
+    re.IGNORECASE,
+)
+
+
 def validate_http_codes(user_query, runbook_content):
     """Odrzuca runbook dla innego kodu 4xx/5xx niż ten z logu."""
-    query_codes = set(re.findall(r"\b[45]\d{2}\b", user_query))
-    return not query_codes or query_codes.issubset(set(re.findall(r"\b[45]\d{2}\b", runbook_content)))
+    query_codes = set(HTTP_CODE_PATTERN.findall(user_query))
+    return not query_codes or query_codes.issubset(set(HTTP_CODE_PATTERN.findall(runbook_content)))
 
 
 def build_prompt(raw_log, runbook=None):
@@ -28,6 +34,7 @@ def build_prompt(raw_log, runbook=None):
     return (
         "Jesteś ekspertem DevOps analizującym logi aplikacji. Odpowiedz po polsku, zwięźle i w Markdown. "
         "Podaj znaczenie błędu, prawdopodobną przyczynę, kroki diagnostyczne i bezpieczne kroki naprawcze. "
+        "Kroki przedstaw jako numerowaną listę (1., 2., 3. ...), nie jako tabelę. "
         f"{source_instruction} Nie wymyślaj faktów.\n\nLog:\n{raw_log}\n\nKontekst RAG:\n{context}"
     )
 

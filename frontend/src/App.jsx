@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import './App.css';
 import { analyzeLog } from './services/api';
 import { sampleLogs } from './data/sampleLogs';
@@ -18,7 +19,7 @@ function App() {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     } else if (chatHistory.length > 0) {
       const lastMessage = chatHistory[chatHistory.length - 1];
-      
+
       // Krótkie opóźnienie daje przeglądarce czas na wyrenderowanie kodu HTML z Markdowna
       setTimeout(() => {
         if (lastMessage.role === 'assistant') {
@@ -43,9 +44,9 @@ function App() {
 
     try {
       const data = await analyzeLog(currentPrompt);
-      
-      setChatHistory(prev => [...prev, { 
-        role: 'assistant', 
+
+      setChatHistory(prev => [...prev, {
+        role: 'assistant',
         content: data.ai_analysis,
         detected: data.detected_issue_id,
         runbook: data.raw_runbook_context,
@@ -55,25 +56,27 @@ function App() {
       }]);
     } catch (error) {
       console.error("Błąd połączenia z backendem:", error);
-      setChatHistory(prev => [...prev, { 
-        role: 'assistant', 
+      setChatHistory(prev => [...prev, {
+        role: 'assistant',
         content: error.message,
-        isError: true 
+        isError: true
       }]);
     } finally {
       setLoading(false);
     }
   };
 
+  // Obsługa wysłania formularza (klik przycisku "wyślij")
   const handleSubmit = async (e) => {
     e.preventDefault();
     await runAnalysis(logInput);
   };
 
+  // Obsługa Entera w polu tekstowym (osobne zdarzenie niż wysłanie formularza)
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit();
+      runAnalysis(logInput);
     }
   };
 
@@ -98,36 +101,13 @@ function App() {
             </svg>
           </div>
           <button className="icon-btn" title="Nowy czat" onClick={() => setChatHistory([])}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="url(#icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
           </button>
-          <button className="icon-btn" title="Szukaj">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="url(#icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </button>
-          <button className="icon-btn" title="Główna" onClick={() => setChatHistory([])}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="url(#icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-              <polyline points="9 22 9 12 15 12 15 22"></polyline>
-            </svg>
-          </button>
-          <button className="icon-btn" title="Historia i raporty">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="url(#icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-            </svg>
-          </button>
         </div>
         <div className="sidebar-bottom">
-          <button className="icon-btn" title="Ustawienia">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="url(#icon-gradient)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </button>
           <div className="user-avatar">AD</div>
         </div>
       </aside>
@@ -135,7 +115,7 @@ function App() {
       {/* Główna sekcja robocza */}
       <main className="main-content">
         <div className="chat-container">
-          
+
           <div className="messages-viewport">
             {chatHistory.length === 0 ? (
               <div className="hero-section">
@@ -159,13 +139,13 @@ function App() {
                 {chatHistory.map((msg, index) => {
                   const isLast = index === chatHistory.length - 1;
                   return (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className={`message-wrapper ${msg.role}`}
                       ref={isLast ? lastMessageRef : null} // Przypięcie referencji do ostatniego elementu
                     >
                       <div className="message-content">
-                        
+
                         {msg.role === 'user' ? (
                           <div className="user-prompt-box">
                             <span className="prompt-label">Analizowane zapytanie</span>
@@ -188,9 +168,9 @@ function App() {
                                 {msg.security?.masked && <span className="signal-list__security">Zamaskowano dane wrażliwe</span>}
                               </div>
                             )}
-                            
+
                             <div className="analysis-markdown">
-                              <ReactMarkdown>{msg.content}</ReactMarkdown>
+                              <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
                             </div>
 
                             {msg.runbook && (
@@ -235,14 +215,8 @@ function App() {
                 maxLength={20000}
               />
               <div className="input-actions">
-                <div className="left-actions">
-                  <button type="button" className="text-btn">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-                    </svg>
-                    Załącznik
-                  </button>
-                </div>
+                {/* Pusty spacer: utrzymuje justify-content:space-between z prawą stroną */}
+                <div className="left-actions"></div>
                 <div className="right-actions">
                   <span className="char-count">{logInput.length}/20000</span>
                   <button type="submit" className="send-btn" disabled={loading || !logInput.trim()}>

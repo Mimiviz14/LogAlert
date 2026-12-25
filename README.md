@@ -1,5 +1,13 @@
 # LogAlert AI
 
+Gdy strona albo aplikacja przestaje działać, zostawia po sobie techniczny zapis błędu, czyli log. LogAlert AI tłumaczy taki zapis na zwykły język i podpowiada, co zrobić krok po kroku.
+
+![Ekran główny LogAlert AI](logalert.png)
+
+**Jak to działa w skrócie:** wklejasz log, aplikacja ukrywa hasła i adresy e-mail, szuka podobnego przypadku w swojej bazie wiedzy, a AI na tej podstawie pisze wyjaśnienie po polsku.
+
+## Szczegóły techniczne
+
 LogAlert AI to aplikacja RAG pomagająca programistom interpretować logi błędów i wybierać kolejne kroki diagnostyczne. Łączy lokalną bazę runbooków w ChromaDB z modelem LLM dostępnym przez Groq.
 
 ## Funkcje

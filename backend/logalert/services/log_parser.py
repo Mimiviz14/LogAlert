@@ -9,6 +9,11 @@ SENSITIVE_PATTERNS = (
     ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
 )
 
+HTTP_CODE_PATTERN = re.compile(
+    r"\b[1-5]\d{2}\b(?!\s*(?:ms|s|sec|secs|second|seconds|millisecond|milliseconds|min|minutes)\b)",
+    re.IGNORECASE,
+)
+
 
 def sanitize_log(raw_log):
     """Maskuje typowe sekrety przed użyciem danych w RAG i LLM."""
@@ -23,7 +28,7 @@ def sanitize_log(raw_log):
 
 def extract_log_signals(log):
     """Zwraca małą, deterministyczną metrykę pomocną w diagnozie."""
-    http_codes = sorted(set(re.findall(r"\b[1-5]\d{2}\b", log)))
+    http_codes = sorted(set(HTTP_CODE_PATTERN.findall(log)))
     levels = sorted(set(level.upper() for level in re.findall(r"\b(DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|CRITICAL)\b", log, re.I)))
     exceptions = sorted(set(re.findall(r"\b([A-Za-z_][\w.]*(?:Exception|Error|Timeout))\b", log)))
     services = re.findall(r"(?i)\b(?:service|component|app)\s*[=:]\s*([\w-]+)", log)
